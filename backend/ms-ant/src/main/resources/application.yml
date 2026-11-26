@@ -8,7 +8,7 @@ spring:
     redis:
       # Caché Cloud: Redis Cloud / Upstash / Azure Cache for Redis.
       # Ejemplo Upstash: rediss://default:<password>@<host>.upstash.io:6379  (rediss = TLS)
-      url: ${REDIS_URL:redis://localhost:6379}
+      url: ${REDIS_URL:rediss://default:gQAAAAAAA2CtAAIgcDIzMzgyNjc3ZDU0OWM0MjU0OWI4ZGZhMWNhN2E0Yzg5Zg@distinct-robin-221357.upstash.io:6379}
       timeout: 3s
 
 ant:
