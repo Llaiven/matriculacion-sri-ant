@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: ms-ant
+  data:
+    redis:
+      # Caché Cloud: Redis Cloud / Upstash / Azure Cache for Redis.
+      # Ejemplo Upstash: rediss://default:<password>@<host>.upstash.io:6379  (rediss = TLS)
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 3s
+
+ant:
+  url: https://consultaweb.ant.gob.ec/PortalWEB/paginas/clientes/clp_grid_citaciones.jsp
+  connect-timeout-ms: 4000
+  read-timeout-ms: 8000
+  cache:
+    # Una respuesta en caché con menos de estos minutos se devuelve sin llamar a la ANT
+    fresh-minutes: ${ANT_CACHE_FRESH_MINUTES:15}
+    # Tiempo de vida total en Redis: se usa como respaldo cuando la ANT está caída
+    ttl-hours: ${ANT_CACHE_TTL_HOURS:72}
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always

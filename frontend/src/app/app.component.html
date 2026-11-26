@@ -1,0 +1,181 @@
+<header class="top">
+  <div class="brand">
+    <span class="logo">◆</span>
+    <div>
+      <h1>Consulta de Matriculación Vehicular</h1>
+      <p>SRI · ANT — verificación de contribuyente, vehículo y puntos de licencia</p>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- PASO 1 -->
+  <section class="card">
+    <div class="step"><span>1</span> Datos del contribuyente</div>
+    <form [formGroup]="personaForm" (ngSubmit)="verificarPersona()" class="grid2">
+      <label>
+        Correo electrónico
+        <input type="email" formControlName="email" placeholder="usuario@correo.com" />
+        @if (personaForm.controls.email.touched && personaForm.controls.email.invalid) {
+          <small class="err">Ingrese un correo válido</small>
+        }
+      </label>
+      <label>
+        RUC (persona natural)
+        <input formControlName="ruc" maxlength="13" placeholder="1712345678001" />
+        @if (personaForm.controls.ruc.touched && personaForm.controls.ruc.invalid) {
+          <small class="err">13 dígitos terminados en 001</small>
+        }
+      </label>
+      <div class="actions">
+        <button type="submit" [disabled]="cargandoPersona()">
+          {{ cargandoPersona() ? 'Verificando en el SRI…' : 'Verificar' }}
+        </button>
+      </div>
+    </form>
+    @if (errorPersona()) {
+      <div class="alert error">{{ errorPersona() }}</div>
+    }
+  </section>
+
+  @if (contribuyente(); as c) {
+    <!-- INFO PERSONA -->
+    <section class="card">
+      <div class="step ok"><span>✓</span> Contribuyente verificado — Persona natural</div>
+      <div class="info">
+        <div><em>Nombre</em><strong>{{ c.razonSocial }}</strong></div>
+        <div><em>RUC</em><strong>{{ c.ruc }}</strong></div>
+        <div><em>Cédula</em><strong>{{ c.cedula }}</strong></div>
+        <div><em>Correo</em><strong>{{ personaForm.controls.email.value }}</strong></div>
+        <div><em>Estado</em><strong>{{ c.estado }}</strong></div>
+        <div><em>Tipo</em><strong>{{ c.tipoContribuyente }}</strong></div>
+        <div><em>Régimen</em><strong>{{ c.regimen || '—' }}</strong></div>
+        <div><em>Obligado a contabilidad</em><strong>{{ c.obligadoLlevarContabilidad || '—' }}</strong></div>
+        <div class="wide"><em>Actividad económica</em><strong>{{ c.actividadEconomica || '—' }}</strong></div>
+      </div>
+    </section>
+
+    <!-- LICENCIA ANT -->
+    <section class="card">
+      <div class="step"><span>★</span> Puntos de licencia (ANT)</div>
+      @if (cargandoLicencia()) {
+        <p class="muted">Consultando a la ANT…</p>
+      }
+      @if (errorLicencia()) {
+        <div class="alert error">
+          {{ errorLicencia() }}
+          <button class="link" (click)="consultarLicencia(c.cedula)">Reintentar</button>
+        </div>
+      }
+      @if (licencia(); as l) {
+        <div class="licencia">
+          <div class="puntos">
+            <span class="num">{{ l.datos.puntos ?? '—' }}</span>
+            <span class="lbl">puntos</span>
+          </div>
+          <div>
+            <span class="badge" [class]="'badge ' + l.fuente.toLowerCase()">
+              {{ l.fuente === 'ANT' ? 'En línea · ANT' : l.fuente === 'CACHE' ? 'Caché' : 'Caché de respaldo' }}
+            </span>
+            <p class="muted">{{ l.mensaje }}</p>
+            <p class="muted">Obtenido: {{ l.datos.obtenidoEn | date: 'medium' }} · Citaciones: {{ l.datos.totalCitaciones }}</p>
+          </div>
+        </div>
+        @if (l.datos.citaciones.length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  @for (col of l.datos.citaciones[0].campos | keyvalue: sinOrden; track col.key) {
+                    <th>{{ col.key }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (cit of l.datos.citaciones; track $index) {
+                  <tr>
+                    @for (col of cit.campos | keyvalue: sinOrden; track col.key) {
+                      <td>{{ col.value }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </section>
+
+    <!-- PASO 2: PLACA -->
+    <section class="card">
+      <div class="step"><span>2</span> Matrícula del vehículo</div>
+      <form [formGroup]="placaForm" (ngSubmit)="consultarVehiculo()" class="row">
+        <label class="grow">
+          Placa
+          <input formControlName="placa" placeholder="PBX1234" class="upper" />
+          @if (placaForm.controls.placa.touched && placaForm.controls.placa.invalid) {
+            <small class="err">Formato de placa inválido</small>
+          }
+        </label>
+        <button type="submit" [disabled]="cargandoVehiculo()">
+          {{ cargandoVehiculo() ? 'Consultando…' : 'Consultar vehículo' }}
+        </button>
+      </form>
+      @if (errorVehiculo()) {
+        <div class="alert error">{{ errorVehiculo() }}</div>
+      }
+    </section>
+  }
+
+  @if (vehiculo(); as v) {
+    <section class="card">
+      <div class="step ok"><span>✓</span> Vehículo {{ v.placa }}</div>
+      <div class="info">
+        <div><em>Marca</em><strong>{{ v.marca || '—' }}</strong></div>
+        <div><em>Modelo</em><strong>{{ v.modelo || '—' }}</strong></div>
+        <div><em>Año</em><strong>{{ v.anio || '—' }}</strong></div>
+        <div><em>Clase</em><strong>{{ v.clase || '—' }}</strong></div>
+        <div><em>Servicio</em><strong>{{ v.servicio || '—' }}</strong></div>
+        <div><em>Color</em><strong>{{ v.color || '—' }}</strong></div>
+        <div><em>Cilindraje</em><strong>{{ v.cilindraje || '—' }}</strong></div>
+        <div><em>Código SRI</em><strong>{{ v.codigoVehiculo || '—' }}</strong></div>
+      </div>
+
+      <details>
+        <summary>Ver todos los datos del SRI</summary>
+        <div class="info small">
+          @for (kv of simples(v.detalle) | keyvalue: sinOrden; track kv.key) {
+            <div><em>{{ kv.key }}</em><strong>{{ kv.value }}</strong></div>
+          }
+        </div>
+      </details>
+
+      <h3>Valores a pagar por matrícula</h3>
+      @if (v.rubros.length) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                @for (col of columnas(v.rubros); track col) {
+                  <th>{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of v.rubros; track $index) {
+                <tr>
+                  @for (col of columnas(v.rubros); track col) {
+                    <td>{{ r[col] }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="total">Total a pagar: <strong>{{ v.totalAPagar | currency: 'USD' }}</strong></div>
+      } @else {
+        <p class="muted">El SRI no registra valores pendientes para este vehículo.</p>
+      }
+    </section>
+  }
+</main>

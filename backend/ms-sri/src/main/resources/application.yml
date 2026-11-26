@@ -1,0 +1,21 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: ms-sri
+
+sri:
+  catastro-base-url: https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest
+  matriculacion-base-url: https://srienlinea.sri.gob.ec/sri-matriculacion-vehicular-recaudacion-servicio-internet/rest
+  connect-timeout-ms: 5000
+  read-timeout-ms: 15000
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
